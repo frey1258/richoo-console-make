@@ -1,4 +1,61 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 @import 'tailwindcss';
+
+/* ---------- Design tokens: RICHOO Console ---------- */
+@theme {
+  --font-sans: 'Inter', 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-brand-25: #f7f7ff;
+  --color-brand-50: #eef0ff;
+  --color-brand-100: #e0e3ff;
+  --color-brand-200: #c7cbfe;
+  --color-brand-300: #a4a8fc;
+  --color-brand-400: #8183f8;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --color-brand-800: #3730a3;
+
+  --color-ink-900: #0f1222;
+  --color-ink-700: #2e3348;
+  --color-ink-500: #5d6378;
+  --color-ink-400: #8a8fa3;
+  --color-ink-300: #b8bccb;
+  --color-line: #e8eaf2;
+  --color-line-soft: #f1f2f7;
+  --color-canvas: #f6f7fb;
+
+  --radius-ctl: 10px;
+  --radius-card: 16px;
+  --radius-panel: 20px;
+
+  --shadow-card: 0 1px 2px rgb(15 18 34 / 0.04), 0 0 0 1px rgb(15 18 34 / 0.05);
+  --shadow-lift: 0 12px 32px -12px rgb(40 44 90 / 0.18), 0 0 0 1px rgb(79 70 229 / 0.18);
+  --shadow-pop: 0 24px 64px -16px rgb(20 22 50 / 0.28), 0 0 0 1px rgb(15 18 34 / 0.06);
+
+  --animate-fade-in: fade-in 160ms ease-out;
+  --animate-pop-in: pop-in 200ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  --animate-slide-in: slide-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-rise-in: rise-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes slide-in {
+    from { transform: translateX(32px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  @keyframes rise-in {
+    from { transform: translateY(16px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+}
 
 @layer base {
   html {
@@ -6,9 +63,19 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  body {
+    font-family: var(--font-sans);
+    color: var(--color-ink-900);
+    background: var(--color-canvas);
+  }
+
   :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
-    outline: 2px solid currentColor;
+    outline: 2px solid var(--color-brand-500);
     outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-brand-100);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -21,4 +88,19 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+@utility canvas-grid {
+  background-color: var(--color-canvas);
+  background-image:
+    radial-gradient(900px 420px at 18% -8%, rgb(186 214 255 / 0.55), transparent 70%),
+    radial-gradient(800px 380px at 92% -4%, rgb(214 206 255 / 0.55), transparent 70%),
+    linear-gradient(rgb(79 70 229 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(79 70 229 / 0.035) 1px, transparent 1px);
+  background-size: auto, auto, 24px 24px, 24px 24px;
+}
+
+@utility scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
 }
