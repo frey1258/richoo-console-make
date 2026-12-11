@@ -216,3 +216,90 @@ export const archiveTree: TreeNode = {
     { id: 'p3', name: '陶瓷杯子制作', count: 1 },
   ],
 }
+
+/* ---------------- User center ---------------- */
+export type Member = {
+  id: string
+  name: string
+  phone?: string
+  dept: string
+  activated: boolean
+  work: boolean
+  console: string[]
+  workRoles: string[]
+  lastActive: string
+}
+
+const cr = ['账号管理员', 'AI资产管理员', '超级管理员']
+export const members: Member[] = [
+  { id: 'u1', name: 'Fay', dept: 'test-01', activated: false, work: true, console: cr, workRoles: ['普通员工', '项目管理员'], lastActive: '—' },
+  { id: 'u2', name: 'Joanne Chien', dept: 'test-01', activated: false, work: true, console: cr, workRoles: ['普通员工', '项目管理员'], lastActive: '—' },
+  { id: 'u3', name: '买宇博', dept: 'Development', activated: true, work: true, console: cr.slice(0, 2), workRoles: ['普通员工', '项目管理员'], lastActive: '5 分钟前' },
+  { id: 'u4', name: '付晗', dept: 'test-01', phone: '138****2041', activated: true, work: true, console: cr, workRoles: ['普通员工', '项目管理员'], lastActive: '1 小时前' },
+  { id: 'u5', name: '刘硕', dept: 'Development', activated: true, work: true, console: cr, workRoles: ['普通员工', '项目管理员'], lastActive: '今天 09:12' },
+  { id: 'u6', name: '张临安', dept: 'Development', activated: true, work: true, console: cr, workRoles: ['普通员工', '项目管理员'], lastActive: '昨天' },
+  { id: 'u7', name: '张洪征', dept: 'Development', phone: '139****8810', activated: true, work: true, console: [], workRoles: ['普通员工'], lastActive: '昨天' },
+  { id: 'u8', name: '王秋蒙', dept: 'Development', activated: true, work: false, console: [], workRoles: [], lastActive: '3 天前' },
+  { id: 'u9', name: '林智生', dept: 'QA & Testing', activated: true, work: true, console: ['AI资产管理员'], workRoles: ['普通员工'], lastActive: '2 天前' },
+  { id: 'u10', name: '王玲玲', dept: 'Product Design', activated: true, work: true, console: ['账号管理员'], workRoles: ['普通员工'], lastActive: '今天 10:40' },
+  { id: 'u11', name: '董陶雷', dept: 'Development', phone: '186****0001', activated: true, work: true, console: cr, workRoles: ['普通员工', '项目管理员'], lastActive: '在线' },
+  { id: 'u12', name: '陈思远', dept: 'Development', activated: false, work: false, console: [], workRoles: [], lastActive: '—' },
+  { id: 'u13', name: '周可', dept: 'Development', activated: true, work: true, console: [], workRoles: ['普通员工'], lastActive: '1 周前' },
+  { id: 'u14', name: '许嘉禾', dept: 'test-01', activated: true, work: true, console: ['账号管理员'], workRoles: ['普通员工'], lastActive: '4 天前' },
+]
+
+export const orgTree = {
+  name: 'test-01',
+  children: [
+    { name: 'Development', count: 8 },
+    { name: 'Product Design', count: 1 },
+    { name: 'QA & Testing', count: 1 },
+    { name: 'Sales & Marketing', count: 0 },
+  ],
+}
+
+export type Level = 'manage' | 'view' | 'none'
+export const consoleModules: { group: string; items: string[] }[] = [
+  { group: '用户中心', items: ['用户管理', '加入申请', '账号授权', '角色与权限', '企业员工入口'] },
+  { group: 'AI 资产', items: ['技能管理', '连接器管理', 'MCP 服务', '模型服务'] },
+  { group: '知识库', items: ['知识库', '项目资料库'] },
+  { group: '平台服务', items: ['事件中心', '应用服务'] },
+  { group: '用量与计费', items: ['坐席和积分', '额度管理'] },
+]
+export const workModules: { group: string; items: string[] }[] = [
+  { group: '基础能力', items: ['AI 对话', '技能使用', '连接器使用', '知识库检索'] },
+  { group: '项目协作', items: ['项目空间', '项目成员管理', '项目资料归档'] },
+]
+
+export type Role = { id: string; name: string; end: 'console' | 'work'; builtin: boolean; desc: string; members: number; perms: Record<string, Level> }
+
+const all = (mods: { items: string[] }[], pick: (m: string) => Level) =>
+  Object.fromEntries(mods.flatMap((g) => g.items).map((m) => [m, pick(m)]))
+
+export const roles: Role[] = [
+  {
+    id: 'r1', name: '账号管理员', end: 'console', builtin: true, members: 11,
+    desc: '负责组织成员、账号来源与角色分配。',
+    perms: all(consoleModules, (m) => (['用户管理', '加入申请', '账号授权', '角色与权限', '企业员工入口', '坐席和积分', '额度管理'].includes(m) ? 'manage' : 'none')),
+  },
+  {
+    id: 'r2', name: 'AI资产管理员', end: 'console', builtin: true, members: 11,
+    desc: '负责技能、连接器、知识库等 AI 资产的验收与发布。',
+    perms: all(consoleModules, (m) => (['技能管理', '连接器管理', '知识库', '项目资料库', 'MCP 服务', '模型服务', '事件中心', '应用服务'].includes(m) ? 'manage' : m === '额度管理' ? 'view' : 'none')),
+  },
+  { id: 'r3', name: '超级管理员', end: 'console', builtin: true, members: 10, desc: '拥有 Console 全部功能的管理权限。', perms: all(consoleModules, () => 'manage') },
+  {
+    id: 'r4', name: '普通员工', end: 'work', builtin: true, members: 12,
+    desc: '使用 Desktop Work 进行 AI 对话与协作。',
+    perms: all(workModules, (m) => (['AI 对话', '技能使用', '连接器使用', '知识库检索', '项目空间'].includes(m) ? 'manage' : m === '项目资料归档' ? 'view' : 'none')),
+  },
+  { id: 'r5', name: '项目管理员', end: 'work', builtin: true, members: 7, desc: '可创建项目、管理项目成员与资料归档。', perms: all(workModules, () => 'manage') },
+]
+
+export type JoinReq = { id: string; name: string; phone: string; time: string; status: 'pending' | 'approved' | 'rejected'; message: string; dept?: string; source: string }
+export const joinRequests: JoinReq[] = [
+  { id: 'j1', name: '赵一鸣', phone: '137****5521', time: '2026/12/02 14:20', status: 'pending', message: '我是新入职的产品经理，需要使用 Work 进行需求梳理。', source: '邀请链接' },
+  { id: 'j2', name: '孙晓', phone: '135****0912', time: '2026/11/28 09:03', status: 'pending', message: '市场部同事推荐加入。', source: '企业 code' },
+  { id: 'j3', name: '钱多多', phone: '150****3380', time: '2026/11/20 17:41', status: 'approved', message: '研发部实习生', dept: 'Development', source: '邀请链接' },
+  { id: 'j4', name: '李雷', phone: '188****7766', time: '2026/11/18 11:15', status: 'rejected', message: '外部合作方', source: '企业 code' },
+]

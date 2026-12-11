@@ -10,7 +10,7 @@ import {
   type ReactNode,
   type TextareaHTMLAttributes,
 } from 'react'
-import { Check, CheckCircle2, Info, Loader2, Search, TriangleAlert, X } from 'lucide-react'
+import { Check, CheckCircle2, ChevronLeft as ChevronLeftIcon, ChevronRight as ChevronRightIcon, Info, Loader2, Search, TriangleAlert, X } from 'lucide-react'
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
@@ -669,6 +669,63 @@ export function BulkBar({ count, onClear, children }: { count: number; onClear: 
       <button onClick={onClear} aria-label="取消选择" className="flex size-8 items-center justify-center rounded-lg text-white/60 hover:bg-white/10 hover:text-white">
         <X className="size-4" />
       </button>
+    </div>
+  )
+}
+
+/* ---------------- Callout ---------------- */
+export function Callout({
+  icon,
+  tone = 'brand',
+  children,
+  action,
+  className,
+}: {
+  icon?: ReactNode
+  tone?: 'brand' | 'amber' | 'green'
+  children: ReactNode
+  action?: ReactNode
+  className?: string
+}) {
+  const t = {
+    brand: 'bg-brand-25 text-brand-800 ring-brand-100 [&>svg]:text-brand-500',
+    amber: 'bg-amber-50/70 text-amber-900 ring-amber-100 [&>svg]:text-amber-500',
+    green: 'bg-emerald-50/70 text-emerald-900 ring-emerald-100 [&>svg]:text-emerald-500',
+  }[tone]
+  return (
+    <div className={cx('flex items-start gap-2.5 rounded-xl px-3.5 py-2.5 text-[13px] leading-relaxed ring-1 [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0', t, className)}>
+      {icon ?? <Info />}
+      <div className="min-w-0 flex-1">{children}</div>
+      {action}
+    </div>
+  )
+}
+
+/* ---------------- Pagination ---------------- */
+export function Pagination({ total, page, size, onPage }: { total: number; page: number; size: number; onPage: (p: number) => void }) {
+  const pages = Math.max(1, Math.ceil(total / size))
+  return (
+    <div className="flex items-center justify-between text-xs text-ink-400">
+      <span>
+        共 <b className="font-semibold text-ink-700 tabular-nums">{total}</b> 条
+      </span>
+      <div className="flex items-center gap-1">
+        <IconButton label="上一页" disabled={page <= 1} onClick={() => onPage(page - 1)} className="disabled:opacity-30">
+          <ChevronLeftIcon />
+        </IconButton>
+        {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
+          <button
+            key={p}
+            onClick={() => onPage(p)}
+            className={cx('size-8 rounded-[9px] text-[13px] tabular-nums transition', p === page ? 'bg-ink-900 font-medium text-white' : 'text-ink-500 hover:bg-ink-900/[0.05]')}
+          >
+            {p}
+          </button>
+        ))}
+        <IconButton label="下一页" disabled={page >= pages} onClick={() => onPage(page + 1)} className="disabled:opacity-30">
+          <ChevronRightIcon />
+        </IconButton>
+      </div>
     </div>
   )
 }

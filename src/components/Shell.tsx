@@ -41,10 +41,10 @@ export const nav: { group: string; items: NavItem[] }[] = [
   {
     group: '用户中心',
     items: [
-      { key: 'users', label: '用户管理', icon: <Users />, soon: true },
-      { key: 'join', label: '加入申请', icon: <UserPlus />, soon: true },
-      { key: 'accounts', label: '账号授权', icon: <Link2 />, soon: true },
-      { key: 'roles', label: '角色与权限', icon: <Shield />, soon: true },
+      { key: 'users', label: '用户管理', icon: <Users /> },
+      { key: 'join', label: '加入申请', icon: <UserPlus /> },
+      { key: 'accounts', label: '账号授权', icon: <Link2 /> },
+      { key: 'roles', label: '角色与权限', icon: <Shield /> },
     ],
   },
   {

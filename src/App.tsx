@@ -7,10 +7,14 @@ import { KnowledgeDetail, KnowledgePage } from './pages/Knowledge'
 import KnowledgeAuth from './pages/KnowledgeAuth'
 import Archive from './pages/Archive'
 import Spec from './pages/Spec'
+import Users from './pages/Users'
+import JoinRequests from './pages/JoinRequests'
+import AccountAuth from './pages/AccountAuth'
+import Roles from './pages/Roles'
 import { initialConnectors, initialKBs, initialSkills, type KB } from './data'
 
 export default function App() {
-  const [page, setPage] = useState<PageKey>('skills')
+  const [page, setPage] = useState<PageKey>('users')
   const [kb, setKb] = useState<KB>(initialKBs[0])
   const [cmd, setCmd] = useState(false)
 
@@ -56,6 +60,18 @@ export default function App() {
       break
     case 'archive':
       content = <Archive />
+      break
+    case 'users':
+      content = <Users />
+      break
+    case 'join':
+      content = <JoinRequests />
+      break
+    case 'accounts':
+      content = <AccountAuth />
+      break
+    case 'roles':
+      content = <Roles />
       break
     case 'spec':
       content = <Spec />
