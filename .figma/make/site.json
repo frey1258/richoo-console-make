@@ -1,1 +1,10 @@
-{}
+{
+  "description": "Backend management system for harness operations with redesigned UI featuring improved buttons, modals, interactions, and component layouts for enhanced usability and visual appeal.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
