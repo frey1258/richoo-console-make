@@ -524,6 +524,8 @@ export function Drawer({
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="absolute inset-0 animate-fade-in bg-ink-900/20 backdrop-blur-[2px]" onClick={onClose} />
       <aside
+        role="dialog"
+        aria-modal="true"
         className={cx(
           'relative m-2 flex w-full animate-slide-in flex-col overflow-hidden rounded-panel bg-white shadow-pop',
           width,

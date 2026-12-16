@@ -39,6 +39,7 @@ import {
   useToast,
 } from '../components/ui'
 import { AuthDrawer, AICreateDrawer, CreateAssetModal, DeleteDialog } from './AssetDialogs'
+import { AssetDetailDrawer, SkillGlyph, UploadSkillModal } from './SkillDetail'
 
 export type Kind = 'skill' | 'connector'
 
@@ -47,7 +48,7 @@ const copy = {
     title: '技能管理',
     desc: '创建企业自建 Skill，支持草稿编辑、资产管理员灰度验收、版本控制与部门/成员直连授权。',
     noun: 'Skill',
-    create: '手动创建',
+    create: '上传技能',
     ai: 'AI 创建 Skill',
     search: '搜索 Skill 名称或标识',
   },
@@ -90,7 +91,7 @@ function LifecycleTrack({ status }: { status: Status }) {
   )
 }
 
-function StatusTag({ status }: { status: Status }) {
+export function StatusTag({ status }: { status: Status }) {
   const m = statusMeta[status]
   return (
     <Tag tone={m.tone} dot pulse={status === 'gray'}>
@@ -99,7 +100,7 @@ function StatusTag({ status }: { status: Status }) {
   )
 }
 
-function ScopeText({ a }: { a: Asset }) {
+export function ScopeText({ a }: { a: Asset }) {
   if (a.scope.type === 'all')
     return (
       <span className="inline-flex items-center gap-1.5 text-xs text-emerald-700">
@@ -125,7 +126,7 @@ function ScopeText({ a }: { a: Asset }) {
   )
 }
 
-function AssetIcon({ a, kind }: { a: Asset; kind: Kind }) {
+export function AssetIcon({ a, kind }: { a: Asset; kind: Kind }) {
   if (kind === 'connector')
     return (
       <div
@@ -135,14 +136,10 @@ function AssetIcon({ a, kind }: { a: Asset; kind: Kind }) {
         {a.name.slice(0, 1).toUpperCase()}
       </div>
     )
-  return (
-    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-50 to-violet-50 text-brand-600 ring-1 ring-brand-100">
-      <FileText className="size-[18px]" />
-    </div>
-  )
+  return <SkillGlyph iconKey={a.iconKey} iconUrl={a.iconUrl} />
 }
 
-type Actions = {
+export type Actions = {
   advance: (a: Asset, to: Status) => void
   edit: (a: Asset) => void
   auth: (a: Asset) => void
@@ -150,7 +147,7 @@ type Actions = {
   remove: (a: Asset) => void
 }
 
-function primaryAction(a: Asset, act: Actions) {
+export function primaryAction(a: Asset, act: Actions) {
   switch (a.status) {
     case 'draft':
       return { label: '发起灰度', icon: <FlaskConical className="size-3.5" />, run: () => act.advance(a, 'gray') }
@@ -163,7 +160,7 @@ function primaryAction(a: Asset, act: Actions) {
   }
 }
 
-function moreItems(a: Asset, act: Actions) {
+export function moreItems(a: Asset, act: Actions) {
   const items = [
     a.status === 'draft' && { label: '编辑', icon: <Pencil />, onClick: () => act.edit(a) },
     a.status === 'draft' && { label: '跳过灰度直接上线', icon: <Rocket />, onClick: () => act.advance(a, 'online') },
@@ -196,6 +193,7 @@ function AssetCard({
   selected,
   onSelect,
   selecting,
+  onOpen,
 }: {
   a: Asset
   kind: Kind
@@ -203,12 +201,18 @@ function AssetCard({
   selected: boolean
   onSelect: (v: boolean) => void
   selecting: boolean
+  onOpen: () => void
 }) {
   const p = primaryAction(a, act)
   return (
     <article
+      onClick={onOpen}
+      role="button"
+      tabIndex={0}
+      aria-label={`查看 ${a.name} 详情`}
+      onKeyDown={(e) => e.key === 'Enter' && e.target === e.currentTarget && onOpen()}
       className={cx(
-        'group relative flex flex-col rounded-card bg-white p-5 transition-all duration-200',
+        'group relative flex cursor-pointer flex-col rounded-card bg-white p-5 transition-all duration-200',
         selected ? 'shadow-[0_0_0_2px_var(--color-brand-500)]' : 'shadow-card hover:-translate-y-0.5 hover:shadow-lift',
       )}
     >
@@ -225,7 +229,7 @@ function AssetCard({
         <AssetIcon a={a} kind={kind} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <h3 className="truncate text-[15px] font-semibold text-ink-900">{a.name}</h3>
+            <h3 className="truncate text-[15px] font-semibold text-ink-900 transition-colors group-hover:text-brand-700">{a.name}</h3>
           </div>
           <div className="mt-1 flex items-center gap-1.5">
             <Mono className="truncate">{a.slug}</Mono>
@@ -239,6 +243,12 @@ function AssetCard({
       <p className="mt-3.5 line-clamp-2 min-h-[42px] text-[13px] leading-[21px] text-ink-500">{a.description || '暂无说明'}</p>
 
       <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+        {a.category && (
+          <>
+            <span className="text-xs text-ink-500">{a.category}</span>
+            <span className="h-3 w-px bg-line" />
+          </>
+        )}
         <ScopeText a={a} />
         {a.auth && (
           <>
@@ -258,7 +268,7 @@ function AssetCard({
         </span>
       </div>
 
-      <footer className="mt-3.5 flex items-center gap-1.5">
+      <footer className="mt-3.5 flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
         <Button
           size="sm"
           variant={a.status === 'online' ? 'secondary' : 'primary'}
@@ -290,12 +300,14 @@ function AssetTable({
   act,
   sel,
   setSel,
+  onOpen,
 }: {
   list: Asset[]
   kind: Kind
   act: Actions
   sel: Set<string>
   setSel: (s: Set<string>) => void
+  onOpen: (a: Asset) => void
 }) {
   const all = list.length > 0 && list.every((a) => sel.has(a.id))
   const some = list.some((a) => sel.has(a.id))
@@ -344,17 +356,17 @@ function AssetTable({
                   />
                 </td>
                 <td>
-                  <div className="flex items-center gap-3">
+                  <button onClick={() => onOpen(a)} className="group/name flex items-center gap-3 text-left">
                     <div className="scale-90">
                       <AssetIcon a={a} kind={kind} />
                     </div>
                     <div className="min-w-0">
-                      <p className="font-medium text-ink-900">{a.name}</p>
+                      <p className="font-medium text-ink-900 group-hover/name:text-brand-700">{a.name}</p>
                       <Mono>
                         {a.slug} · {a.version}
                       </Mono>
                     </div>
-                  </div>
+                  </button>
                 </td>
                 <td>
                   <div className="flex flex-col gap-1.5">
@@ -459,6 +471,8 @@ export default function AssetPage({ kind, initial }: { kind: Kind; initial: Asse
   const [authTarget, setAuthTarget] = useState<Asset[] | null>(null)
   const [delTarget, setDelTarget] = useState<Asset | null>(null)
   const [aiOpen, setAiOpen] = useState(false)
+  const [detailId, setDetailId] = useState<string | null>(null)
+  const detail = list.find((a) => a.id === detailId) ?? null
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -590,6 +604,7 @@ export default function AssetPage({ kind, initial }: { kind: Kind; initial: Asse
               a={a}
               kind={kind}
               act={act}
+              onOpen={() => setDetailId(a.id)}
               selecting={sel.size > 0}
               selected={sel.has(a.id)}
               onSelect={(v) => {
@@ -611,7 +626,7 @@ export default function AssetPage({ kind, initial }: { kind: Kind; initial: Asse
           </button>
         </div>
       ) : (
-        <AssetTable list={shown} kind={kind} act={act} sel={sel} setSel={setSel} />
+        <AssetTable list={shown} kind={kind} act={act} sel={sel} setSel={setSel} onOpen={(a) => setDetailId(a.id)} />
       )}
 
       <BulkBar count={sel.size} onClear={() => setSel(new Set())}>
@@ -644,9 +659,10 @@ export default function AssetPage({ kind, initial }: { kind: Kind; initial: Asse
         </Button>
       </BulkBar>
 
+      <AssetDetailDrawer asset={detail} kind={kind} act={act} onClose={() => setDetailId(null)} />
       <CreateAssetModal
         kind={kind}
-        state={createOpen}
+        state={kind === 'skill' && createOpen?.mode === 'create' ? null : createOpen}
         onClose={() => setCreateOpen(null)}
         onSubmit={(data, mode, base) => {
           if (mode === 'create') {
@@ -660,6 +676,18 @@ export default function AssetPage({ kind, initial }: { kind: Kind; initial: Asse
             toast({ tone: 'success', title: mode === 'version' ? `已创建新版本 ${data.version}` : '修改已保存' })
           }
           setCreateOpen(null)
+        }}
+      />
+      <UploadSkillModal
+        open={kind === 'skill' && createOpen?.mode === 'create'}
+        onClose={() => setCreateOpen(null)}
+        onSubmit={(d) => {
+          setList((l) => [
+            { ...d, id: String(Date.now()), version: 'v1.0.0', status: 'draft', scope: { type: 'all' }, updatedAt: '刚刚', owner: '董陶雷', calls: 0 },
+            ...l,
+          ])
+          setCreateOpen(null)
+          toast({ tone: 'success', title: `已上传技能「${d.name}」`, desc: '已保存为草稿，发起灰度后由资产管理员验收' })
         }}
       />
       <AuthDrawer
@@ -681,6 +709,7 @@ export default function AssetPage({ kind, initial }: { kind: Kind; initial: Asse
           const a = delTarget!
           setList((l) => l.filter((x) => x.id !== a.id))
           setDelTarget(null)
+          if (detailId === a.id) setDetailId(null)
           toast({ tone: 'danger', title: `已删除「${a.name}」`, undo: () => setList((l) => [a, ...l]) })
         }}
       />

@@ -13,6 +13,9 @@ export type Asset = {
   updatedAt: string
   owner: string
   calls: number
+  category?: string
+  iconUrl?: string
+  iconKey?: string
 }
 
 export const statusMeta: Record<Status, { label: string; tone: 'slate' | 'amber' | 'green' | 'rose'; step: number }> = {
